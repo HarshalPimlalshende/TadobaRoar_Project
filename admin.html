@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TadobaRoar — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+/* ═══════════════════════════════════════════════
+   TADOBAROAR — ADMIN PANEL CSS
+   Dark Utility Dashboard · Earthy Accent Palette
+   ═══════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+:root {
+  --bg:          #080f09;
+  --surface:     #0d1a0e;
+  --surface2:    #111f12;
+  --surface3:    #162118;
+  --border:      rgba(126,198,127,0.12);
+  --border2:     rgba(126,198,127,0.22);
+  --moss:        #1f4a22;
+  --canopy:      #2e6b32;
+  --sage:        #7ec67f;
+  --sage-dim:    rgba(126,198,127,0.15);
+  --ivory:       #f2ead8;
+  --ivory-dim:   #8a9e88;
+  --gold:        #e5a81a;
+  --gold-dim:    rgba(229,168,26,0.15);
+  --gold-bright: #f5c842;
+  --ember:       #c94a2b;
+  --ember-dim:   rgba(201,74,43,0.15);
+  --blue:        #3b82f6;
+  --blue-dim:    rgba(59,130,246,0.15);
+
+  --font-display: 'Cormorant Garamond', serif;
+  --font-title:   'Syne', sans-serif;
+  --font-body:    'Outfit', sans-serif;
+
+  --sidebar-w:   256px;
+  --topbar-h:    64px;
+  --r:           10px;
+  --r-sm:        6px;
+  --shadow:      0 4px 24px rgba(0,0,0,0.4);
+  --shadow-sm:   0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* ── RESET ─────────────────────────────── */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html,body { height:100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ivory-dim);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+}
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:var(--surface); }
+::-webkit-scrollbar-thumb { background:var(--moss); border-radius:3px; }
+a { color:inherit; text-decoration:none; cursor:pointer; }
+button { font-family:var(--font-body); cursor:pointer; border:none; }
+input,select,textarea { font-family:var(--font-body); }
+::selection { background:var(--gold); color:#000; }
+
+/* ── SIDEBAR ───────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 200;
+  flex-shrink: 0;
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+
+.sidebar-header {
+  padding: 1.4rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.logo {
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.paw { font-size: 1.2rem; filter: drop-shadow(0 0 6px rgba(229,168,26,0.5)); }
+.logo-text {
+  font-family: var(--font-title);
+  font-size: 1.1rem; font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ivory);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.logo-text span { color: var(--gold); }
+.logo-text small { display:block; font-size:0.55rem; color:var(--ivory-dim); letter-spacing:0.15em; font-weight:400; margin-top:2px; }
+.admin-badge {
+  font-size: 0.58rem; font-weight: 800;
+  letter-spacing: 0.15em;
+  background: var(--gold);
+  color: #000;
+  padding: 0.2rem 0.55rem;
+  border-radius: 3px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.nav-section-label {
+  font-size: 0.6rem; font-weight: 700;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(138,158,136,0.45);
+  padding: 0.85rem 0.6rem 0.35rem;
+  margin-top: 0.25rem;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: var(--r-sm);
+  font-size: 0.85rem; font-weight: 500;
+  color: var(--ivory-dim);
+  transition: all 0.18s;
+  position: relative;
+  cursor: pointer;
+}
+.nav-item:hover { background: var(--sage-dim); color: var(--ivory); }
+.nav-item.active {
+  background: var(--gold-dim);
+  color: var(--gold);
+  font-weight: 600;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute; left: 0; top: 20%; bottom: 20%;
+  width: 3px; background: var(--gold);
+  border-radius: 0 3px 3px 0;
+}
+.nav-icon { font-size: 1rem; width: 1.2rem; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--ember);
+  color: #fff;
+  font-size: 0.62rem; font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  min-width: 18px; text-align: center;
+}
+
+.sidebar-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.75rem;
+  flex-shrink: 0;
+}
+.admin-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--moss), var(--canopy));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; font-weight: 700; color: var(--ivory);
+  flex-shrink: 0;
+}
+.admin-name { font-size: 0.83rem; font-weight: 600; color: var(--ivory); }
+.admin-email { font-size: 0.7rem; color: var(--ivory-dim); opacity:0.55; }
+.logout-btn {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--ivory-dim);
+  width: 30px; height: 30px;
+  border-radius: var(--r-sm);
+  font-size: 0.95rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.logout-btn:hover { border-color: var(--ember); color: var(--ember); }
+
+/* ── MAIN CONTENT ──────────────────────── */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow-y: auto;
+}
+
+/* ── TOPBAR ────────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--topbar-h);
+  background: rgba(8,15,9,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem;
+  gap: 1.5rem;
+  flex-shrink: 0;
+}
+.topbar-left { display: flex; flex-direction: column; gap: 0.1rem; }
+.page-title {
+  font-family: var(--font-title);
+  font-size: 1.1rem; font-weight: 800;
+  color: var(--ivory); letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.breadcrumb { font-size: 0.72rem; color: var(--ivory-dim); opacity: 0.5; }
+.topbar-right { display: flex; align-items: center; gap: 0.75rem; margin-left: auto; }
+.search-box {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0.45rem 0.85rem;
+  width: 240px;
+  transition: border-color 0.2s;
+}
+.search-box:focus-within { border-color: var(--gold); }
+.search-box span { font-size: 0.85rem; opacity: 0.5; flex-shrink:0; }
+.search-box input {
+  background: none; border: none; outline: none;
+  color: var(--ivory); font-size: 0.85rem; width: 100%;
+}
+.search-box input::placeholder { color: var(--ivory-dim); opacity:0.4; }
+.topbar-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--ivory-dim);
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--r-sm);
+  font-size: 0.8rem; font-weight: 500;
+  transition: all 0.2s;
+}
+.topbar-btn:hover { border-color: var(--sage); color: var(--sage); }
+.notif-btn {
+  position: relative;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 1rem; cursor: pointer;
+  transition: all 0.2s;
+}
+.notif-btn:hover { border-color: var(--gold); }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  background: var(--ember);
+  border-radius: 50%;
+  border: 1.5px solid var(--bg);
+}
+
+/* Mobile topbar */
+.mobile-topbar {
+  display: none;
+  position: fixed; top:0; left:0; right:0; z-index:300;
+  height: 56px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  align-items: center; justify-content: space-between;
+  padding: 0 1rem;
+}
+.hamburger-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--ivory); width:36px; height:36px;
+  border-radius: var(--r-sm); font-size:1.1rem;
+  display:flex; align-items:center; justify-content:center;
+}
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset:0;
+  background: rgba(0,0,0,0.6);
+  z-index: 150;
+}
+
+/* ── PAGES ─────────────────────────────── */
+.page { display: none; padding: 2rem; animation: fadeIn 0.25s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── STAT CARDS ────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem; margin-bottom: 1.75rem;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.4rem 1.5rem;
+  display: flex; flex-direction: column; gap: 0.35rem;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute; top:0; left:0; right:0; height:2px;
+  background: var(--accent, var(--sage));
+  border-radius: var(--r) var(--r) 0 0;
+}
+.stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow); border-color:var(--border2); }
+.stat-card-top { display:flex; align-items:center; justify-content:space-between; }
+.stat-card-icon {
+  width:40px; height:40px; border-radius:var(--r-sm);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem;
+  background: var(--icon-bg, var(--sage-dim));
+}
+.stat-delta {
+  font-size: 0.72rem; font-weight: 600;
+  padding: 0.18rem 0.5rem; border-radius: 3px;
+}
+.delta-up   { background: rgba(126,198,127,0.12); color: var(--sage); }
+.delta-down { background: var(--ember-dim); color: var(--ember); }
+.stat-card-num {
+  font-family: var(--font-display);
+  font-size: 2rem; font-weight: 600;
+  color: var(--ivory); line-height: 1;
+  letter-spacing: -0.02em;
+  margin-top: 0.5rem;
+}
+.stat-card-label {
+  font-size: 0.75rem; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ivory-dim); opacity: 0.55;
+}
+.stat-card-sub { font-size: 0.78rem; color: var(--ivory-dim); opacity: 0.45; margin-top: 0.15rem; }
+
+/* ── CHARTS ────────────────────────────── */
+.charts-row {
+  display: flex; gap: 1rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.4rem 1.5rem;
+  flex: 1; min-width: 260px;
+}
+.chart-card.wide { flex: 2.2; min-width: 340px; }
+.chart-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;
+}
+.chart-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem; font-weight: 600;
+  color: var(--ivory);
+}
+.chart-actions { display: flex; gap: 0.4rem; }
+.chip {
+  padding: 0.28rem 0.72rem;
+  border-radius: 3px; font-size: 0.75rem; font-weight: 500;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--ivory-dim);
+  cursor: pointer; transition: all 0.18s;
+}
+.chip:hover { border-color: var(--sage); color: var(--sage); }
+.chip.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+/* ── SECTION CARD ──────────────────────── */
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 1.75rem;
+}
+.section-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-card-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.05rem; font-weight: 600; color: var(--ivory);
+}
+
+/* ── TOOLBAR ───────────────────────────── */
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.toolbar-filters { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
+.toolbar-filters select,
+.toolbar-filters input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--ivory);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.83rem;
+  transition: border-color 0.2s;
+  min-width: 140px;
+}
+.toolbar-filters select:focus,
+.toolbar-filters input:focus { outline:none; border-color:var(--gold); }
+.toolbar-filters select option { background: var(--surface2); }
+.toolbar-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.results-info { font-size:0.8rem; color:var(--ivory-dim); opacity:0.55; margin-bottom:0.75rem; }
+
+/* ── EXPORT BUTTONS ────────────────────── */
+.export-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.52rem 1.1rem;
+  border-radius: var(--r-sm); font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.04em; cursor: pointer; border: none;
+  transition: all 0.22s;
+}
+.export-btn.pdf { background: rgba(201,74,43,0.15); color: #e07060; border: 1px solid rgba(201,74,43,0.3); }
+.export-btn.pdf:hover { background: rgba(201,74,43,0.25); color: #f08070; transform: translateY(-1px); }
+.export-btn.excel { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.28); }
+.export-btn.excel:hover { background: rgba(34,197,94,0.22); color: #6cf594; transform: translateY(-1px); }
+.export-btn.big { padding: 0.7rem 1.5rem; font-size: 0.88rem; }
+
+.btn-sm {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.4rem 0.9rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--ivory-dim); font-size: 0.78rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-sm:hover { border-color:var(--sage); color:var(--sage); }
+.btn-sm.outline { background:transparent; }
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.6rem 1.4rem;
+  background: var(--gold); color: #000;
+  font-size: 0.83rem; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  border-radius: var(--r-sm); cursor: pointer;
+  transition: all 0.22s;
+}
+.btn-primary:hover { background: var(--gold-bright); transform: translateY(-1px); }
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.58rem 1.2rem;
+  background: transparent; color: var(--ivory);
+  border: 1px solid rgba(242,234,216,0.2);
+  font-size: 0.83rem; font-weight: 500;
+  border-radius: var(--r-sm); cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ── TABLES ────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.data-table {
+  width: 100%; border-collapse: collapse; font-size: 0.83rem;
+  white-space: nowrap;
+}
+.data-table thead tr {
+  background: var(--surface2);
+}
+.data-table th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  color: rgba(138,158,136,0.7);
+  border-bottom: 1px solid var(--border);
+}
+.data-table th.sortable { cursor:pointer; user-select:none; }
+.data-table th.sortable:hover { color: var(--gold); }
+.data-table td {
+  padding: 0.82rem 1rem;
+  color: rgba(242,234,216,0.72);
+  border-bottom: 1px solid rgba(126,198,127,0.06);
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(31,74,34,0.12); }
+.data-table input[type="checkbox"] {
+  accent-color: var(--gold);
+  width:15px; height:15px; cursor:pointer;
+}
+
+/* Status pills */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.status-confirmed { background:rgba(126,198,127,0.12); color:var(--sage); border:1px solid rgba(126,198,127,0.25); }
+.status-pending   { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(229,168,26,0.25); }
+.status-cancelled { background:var(--ember-dim); color:#e07060; border:1px solid rgba(201,74,43,0.28); }
+
+.action-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 5px;
+  font-size: 0.85rem; cursor: pointer;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--ivory-dim); transition: all 0.18s;
+}
+.action-btn:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+.action-btn.danger:hover { border-color: var(--ember); color: var(--ember); background: var(--ember-dim); }
+.action-btns { display: flex; gap: 0.35rem; }
+
+/* Pagination */
+.pagination {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 0.4rem; margin-top: 1rem; flex-wrap: wrap;
+}
+.page-btn {
+  width: 32px; height: 32px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ivory-dim); font-size: 0.8rem; cursor: pointer;
+  transition: all 0.18s;
+}
+.page-btn:hover { border-color: var(--gold); color: var(--gold); }
+.page-btn.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
+.page-btn:disabled { opacity:0.3; cursor:not-allowed; }
+
+/* ── ZONES ADMIN ───────────────────────── */
+.zones-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.1rem;
+}
+.zone-admin-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.zone-admin-card:hover { border-color: var(--border2); }
+.zone-admin-head {
+  padding: 1.1rem 1.25rem 0.9rem;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.zone-admin-name {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--ivory);
+}
+.zone-toggle {
+  position: relative; width: 40px; height: 22px;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: 11px; cursor: pointer;
+  transition: all 0.25s;
+}
+.zone-toggle.on { background: var(--canopy); border-color: var(--sage); }
+.zone-toggle::after {
+  content: '';
+  position: absolute; top: 2px; left: 2px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--ivory-dim); transition: all 0.25s;
+}
+.zone-toggle.on::after { transform: translateX(18px); background: #fff; }
+.zone-admin-body { padding: 1.1rem 1.25rem; }
+.zone-stat-row {
+  display: flex; justify-content: space-between;
+  padding: 0.38rem 0; font-size: 0.82rem;
+  border-bottom: 1px solid rgba(126,198,127,0.05);
+  color: var(--ivory-dim);
+}
+.zone-stat-row:last-child { border-bottom: none; }
+.zone-stat-row span { opacity: 0.55; }
+.zone-stat-row strong { color: var(--ivory); }
+.occupancy-bar {
+  height: 5px; background: var(--surface3);
+  border-radius: 3px; overflow: hidden; margin: 0.6rem 0;
+}
+.occupancy-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.8s ease;
+}
+.occ-low  { background: var(--sage); }
+.occ-mid  { background: var(--gold); }
+.occ-high { background: var(--ember); }
+.zone-admin-actions {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 0.5rem;
+}
+
+/* ── REVENUE TOTAL ─────────────────────── */
+.revenue-total {
+  background: var(--surface);
+  border: 1px solid var(--border-gold, rgba(229,168,26,0.25));
+  border-radius: var(--r);
+  padding: 1.1rem 1.5rem; margin-top: 1rem;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 0.75rem;
+}
+.revenue-total-label { font-size: 0.85rem; font-weight: 600; color: var(--ivory-dim); text-transform: uppercase; letter-spacing: 0.07em; }
+.revenue-total-num {
+  font-family: var(--font-display);
+  font-size: 1.8rem; font-weight: 600; color: var(--gold);
+  letter-spacing: -0.02em;
+}
+
+/* ── REPORTS ───────────────────────────── */
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.1rem;
+}
+.report-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  display: flex; flex-direction: column; gap: 0.75rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.report-card:hover { border-color: var(--border2); box-shadow: var(--shadow); }
+.report-card.full-width { grid-column: 1 / -1; }
+.report-icon { font-size: 2rem; }
+.report-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem; font-weight: 600; color: var(--ivory);
+}
+.report-card p { font-size: 0.83rem; color: var(--ivory-dim); opacity:0.55; line-height:1.6; flex:1; }
+.report-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.25rem; }
+
+/* ── SETTINGS ──────────────────────────── */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.settings-card h3 { font-size: 1rem; font-weight: 600; color: var(--ivory); }
+.form-group { display: flex; flex-direction: column; gap: 0.38rem; }
+.form-group label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(138,158,136,0.6); }
+.form-group input,
+.form-group select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--ivory);
+  padding: 0.6rem 0.9rem; font-size: 0.87rem;
+  width: 100%; transition: border-color 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus { outline: none; border-color: var(--gold); }
+.form-group select option { background: var(--surface2); }
+.info-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.45rem 0; font-size: 0.83rem;
+  border-bottom: 1px solid rgba(126,198,127,0.05);
+  color: var(--ivory-dim);
+}
+.info-row strong { color: var(--ivory); font-weight: 500; }
+
+/* ── MODAL ─────────────────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72); backdrop-filter: blur(10px);
+  z-index: 400; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  width: 100%; max-width: 580px;
+  max-height: 88vh; overflow-y: auto;
+  animation: modalPop 0.28s cubic-bezier(0.34,1.56,0.64,1) both;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+}
+@keyframes modalPop {
+  from { opacity:0; transform:scale(0.94) translateY(20px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem; font-weight: 600; color: var(--ivory);
+}
+.modal-close {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--ivory-dim); font-size: 0.75rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: var(--ember-dim); color: var(--ember); }
+.modal-body { padding: 1.5rem; }
+.modal-footer {
+  display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+  padding: 1.1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+/* Booking detail */
+.booking-detail-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+}
+.detail-item { display: flex; flex-direction: column; gap: 0.2rem; }
+.detail-item label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(138,158,136,0.5); }
+.detail-item span { font-size: 0.88rem; color: var(--ivory); }
+.detail-item.full { grid-column: 1 / -1; }
+.detail-divider { grid-column: 1 / -1; height: 1px; background: var(--border); margin: 0.25rem 0; }
+
+/* ── TOAST ─────────────────────────────── */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem;
+  background: var(--surface);
+  color: var(--ivory);
+  padding: 0.85rem 1.4rem;
+  border-radius: var(--r-sm); font-size: 0.85rem; font-weight: 500;
+  z-index: 9999; pointer-events: none;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transform: translateY(20px); opacity: 0;
+  transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  max-width: 300px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.error { background: rgba(201,74,43,0.9); border-color:rgba(201,74,43,0.5); }
+.toast.gold  { background: rgba(200,134,10,0.95); color:#000; font-weight:700; border-color:var(--gold); }
+.toast.green { background: rgba(46,107,50,0.95); border-color:var(--sage); color:var(--ivory); }
+
+/* ── RESPONSIVE ────────────────────────── */
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 40px rgba(0,0,0,0.6);
+  }
+  .sidebar-overlay.open { display: block; }
+  .main-content { margin-left: 0; padding-top: 56px; }
+  .mobile-topbar { display: flex; }
+  .topbar { padding: 0 1.25rem; }
+  .search-box { width: 180px; }
+  .charts-row { flex-direction: column; }
+  .chart-card.wide { flex: unset; }
+  .page { padding: 1.25rem; }
+}
+@media (max-width: 600px) {
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .toolbar { flex-direction: column; align-items: flex-start; }
+  .topbar-right .search-box { display:none; }
+  .booking-detail-grid { grid-template-columns: 1fr; }
+}
+
+
+/* ── STAT CARDS ─────────────────────────── */
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+.stat-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r); padding:1.2rem 1.4rem; display:flex; align-items:center; gap:1rem; cursor:pointer; transition:border-color .2s,transform .2s; }
+.stat-card:hover { border-color:var(--border2); transform:translateY(-2px); }
+.stat-icon { font-size:1.8rem; width:44px; height:44px; border-radius:var(--r-sm); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.stat-icon.blue  { background:var(--blue-dim); }
+.stat-icon.green { background:rgba(77,153,82,0.15); }
+.stat-icon.gold  { background:var(--gold-dim); }
+.stat-icon.red   { background:var(--ember-dim); }
+.stat-val { font-size:1.65rem; font-weight:700; color:var(--ivory); font-family:var(--font-title); line-height:1; }
+.stat-lbl { font-size:0.74rem; color:var(--ivory-dim); margin-top:3px; }
+
+/* ── CHARTS ROW ─────────────────────────── */
+.charts-row { display:grid; grid-template-columns:2fr 1fr; gap:1rem; margin-bottom:1.5rem; }
+.chart-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r); padding:1.2rem; }
+.chart-card.wide { grid-column:span 1; }
+.chart-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+.chart-header h3 { font-size:0.95rem; font-weight:600; color:var(--ivory); }
+.chart-actions { display:flex; gap:0.4rem; }
+.chip { padding:0.25rem 0.65rem; border:1px solid var(--border); border-radius:20px; font-size:0.72rem; color:var(--ivory-dim); background:none; cursor:pointer; }
+.chip.active { background:var(--gold-dim); border-color:var(--gold); color:var(--gold); }
+
+/* ── VISITOR CELL ───────────────────────── */
+.visitor-cell { display:flex; align-items:center; gap:0.6rem; }
+.visitor-cell div { display:flex; flex-direction:column; }
+.visitor-cell strong { color:var(--ivory); font-size:0.85rem; }
+.visitor-cell small { color:var(--ivory-dim); font-size:0.72rem; }
+.v-avatar { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--moss),var(--canopy)); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; color:var(--ivory); flex-shrink:0; }
+
+/* ── BADGES ─────────────────────────────── */
+.badge { display:inline-block; padding:0.2rem 0.6rem; border-radius:20px; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; }
+.badge-confirmed { background:rgba(77,153,82,0.2); color:#6ec870; border:1px solid rgba(77,153,82,0.3); }
+.badge-pending   { background:rgba(229,168,26,0.2); color:var(--gold); border:1px solid rgba(229,168,26,0.3); }
+.badge-cancelled { background:rgba(201,74,43,0.2); color:#e07060; border:1px solid rgba(201,74,43,0.3); }
+
+/* ── LIVE TAG ───────────────────────────── */
+.live-tag { display:inline-block; background:var(--ember); color:#fff; font-size:0.58rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:3px; letter-spacing:0.08em; margin-left:0.4rem; vertical-align:middle; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.6;} }
+.row-live { background:rgba(201,74,43,0.04); }
+.row-live td:first-child { border-left:2px solid var(--ember); }
+.live-banner { background:rgba(201,74,43,0.15); border:1px solid rgba(201,74,43,0.35); border-radius:var(--r-sm); padding:0.6rem 1rem; font-size:0.82rem; font-weight:600; color:#e07060; margin-bottom:1.2rem; }
+
+/* ── BOOKING ID ─────────────────────────── */
+.booking-id { font-family:monospace; font-size:0.8rem; color:var(--gold); }
+.amount { color:var(--ivory); font-weight:600; }
+
+/* ── TABLE ──────────────────────────────── */
+.table-wrap { overflow-x:auto; }
+.data-table { width:100%; border-collapse:collapse; font-size:0.83rem; }
+.data-table th { text-align:left; padding:0.65rem 0.85rem; color:var(--sage); border-bottom:1px solid var(--border); font-weight:600; font-size:0.75rem; letter-spacing:0.05em; text-transform:uppercase; white-space:nowrap; background:var(--surface); position:sticky; top:0; z-index:1; }
+.data-table td { padding:0.65rem 0.85rem; border-bottom:1px solid var(--border); color:var(--ivory-dim); vertical-align:middle; }
+.data-table tr:hover td { background:rgba(126,198,127,0.03); }
+.empty { text-align:center; padding:3rem; color:var(--ivory-dim); opacity:0.45; }
+
+/* ── TOOLBAR ────────────────────────────── */
+.toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:0.75rem; }
+.toolbar-filters { display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; }
+.toolbar-actions { display:flex; gap:0.5rem; }
+.toolbar-filters input, .toolbar-filters select { background:var(--surface2); border:1px solid var(--border); color:var(--ivory); padding:0.45rem 0.8rem; border-radius:var(--r-sm); font-size:0.82rem; }
+.toolbar-filters input:focus, .toolbar-filters select:focus { outline:none; border-color:var(--gold); }
+.search-bar { display:flex; gap:0.5rem; margin-bottom:0.75rem; }
+.search-bar input { flex:1; background:var(--surface2); border:1px solid var(--border); color:var(--ivory); padding:0.5rem 0.9rem; border-radius:var(--r-sm); font-size:0.85rem; }
+.search-bar input:focus { outline:none; border-color:var(--gold); }
+
+/* ── BULK BAR ───────────────────────────── */
+.bulk-bar { display:none; align-items:center; gap:0.75rem; background:var(--gold-dim); border:1px solid var(--gold); border-radius:var(--r-sm); padding:0.5rem 1rem; margin-bottom:0.75rem; }
+.bulk-bar span { font-size:0.85rem; color:var(--gold); font-weight:600; }
+
+/* ── PAGINATION ─────────────────────────── */
+.pagination { display:flex; align-items:center; justify-content:center; gap:0.75rem; padding:1rem 0 0; }
+.results-info { font-size:0.78rem; color:var(--ivory-dim); margin-bottom:0.5rem; }
+
+/* ── BUTTONS ────────────────────────────── */
+.btn-primary { background:linear-gradient(135deg,var(--gold),var(--gold-bright)); color:#000; font-weight:700; padding:0.55rem 1.2rem; border-radius:var(--r-sm); font-size:0.85rem; transition:opacity .2s; }
+.btn-primary:hover { opacity:0.88; }
+.btn-outline  { border:1px solid var(--border2); color:var(--gold); background:none; padding:0.55rem 1.2rem; border-radius:var(--r-sm); font-size:0.85rem; }
+.btn-outline:hover { background:var(--gold-dim); }
+.btn-sm       { padding:0.3rem 0.7rem; border-radius:var(--r-sm); font-size:0.75rem; }
+.btn-sm.outline { border:1px solid var(--border2); color:var(--ivory-dim); background:none; }
+.btn-sm.outline:hover { color:var(--ivory); border-color:var(--border2); }
+.btn-sm.danger  { border:1px solid rgba(201,74,43,0.4); color:#e07060; background:none; }
+.btn-sm.danger:hover { background:var(--ember-dim); }
+.export-btn { padding:0.35rem 0.9rem; border-radius:var(--r-sm); font-size:0.78rem; font-weight:600; cursor:pointer; border:none; }
+.export-btn.pdf   { background:var(--ember-dim); color:#e07060; border:1px solid rgba(201,74,43,0.3); }
+.export-btn.excel { background:rgba(77,153,82,0.15); color:var(--sage); border:1px solid rgba(77,153,82,0.3); }
+.export-btn:hover { opacity:0.8; }
+
+/* ── MODAL ──────────────────────────────── */
+.modal-overlay { display:none; position:fixed; inset:0; z-index:500; background:rgba(0,0,0,0.75); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
+.modal-overlay.active { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); width:min(700px,95vw); max-height:90vh; overflow-y:auto; box-shadow:0 24px 64px rgba(0,0,0,0.6); }
+.modal-header { padding:1.2rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--surface); z-index:1; }
+.modal-header h3 { color:var(--ivory); font-size:1.05rem; font-weight:700; }
+.modal-close { background:none; border:1px solid var(--border); color:var(--ivory-dim); width:28px; height:28px; border-radius:var(--r-sm); font-size:0.9rem; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.modal-close:hover { border-color:var(--ember); color:var(--ember); }
+.modal-body { padding:1.5rem; }
+.modal-footer { padding:1rem 1.5rem; border-top:1px solid var(--border); display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; background:var(--surface); position:sticky; bottom:0; }
+
+/* ── MODAL DETAIL ───────────────────────── */
+.detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.25rem; }
+.detail-section h4 { color:var(--sage); font-size:0.8rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.75rem; }
+.drow { display:flex; justify-content:space-between; align-items:flex-start; padding:0.38rem 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.82rem; gap:0.5rem; }
+.drow span { color:var(--ivory-dim); flex-shrink:0; }
+.drow strong { color:var(--ivory); text-align:right; }
+.amount-big { color:var(--gold); font-size:1.15rem; font-weight:700; }
+
+/* ── ZONE MANAGE CARDS ──────────────────── */
+.zones-grid-manage { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem; }
+.zone-manage-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r); padding:1.3rem; }
+.zmc-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1rem; }
+.zmc-header h3 { color:var(--ivory); font-size:0.95rem; font-weight:600; }
+.zmc-header small { font-size:0.65rem; padding:0.15rem 0.5rem; border-radius:3px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; }
+.zmc-header small.open    { background:rgba(77,153,82,0.2);  color:var(--sage); }
+.zmc-header small.limited { background:rgba(229,168,26,0.2); color:var(--gold); }
+.zmc-header small.closed  { background:rgba(201,74,43,0.2);  color:#e07060; }
+.zmc-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; margin-bottom:1rem; }
+.zmc-stat { text-align:center; background:var(--surface3); border-radius:var(--r-sm); padding:0.5rem; }
+.zmc-stat span { font-size:0.65rem; color:var(--ivory-dim); display:block; }
+.zmc-stat strong { font-size:0.9rem; color:var(--ivory); font-weight:700; }
+.occ-row { display:flex; align-items:center; gap:0.75rem; font-size:0.75rem; color:var(--ivory-dim); }
+.occ-track { flex:1; height:6px; background:var(--surface3); border-radius:3px; overflow:hidden; }
+.occ-fill { height:100%; border-radius:3px; transition:width .5s; }
+
+/* ── TOGGLE SWITCH ──────────────────────── */
+.toggle-switch { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
+.toggle-switch input { opacity:0; width:0; height:0; position:absolute; }
+.toggle-slider { width:40px; height:22px; background:var(--surface3); border-radius:11px; transition:.3s; border:1px solid var(--border); }
+.toggle-slider::after { content:''; position:absolute; width:16px; height:16px; background:#888; border-radius:50%; top:3px; left:3px; transition:.3s; }
+.toggle-switch input:checked + .toggle-slider { background:rgba(77,153,82,0.3); border-color:var(--sage); }
+.toggle-switch input:checked + .toggle-slider::after { background:var(--sage); transform:translateX(18px); }
+
+/* ── REVENUE SUMMARY ────────────────────── */
+.rev-summary { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+.rev-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r); padding:1rem 1.2rem; }
+.rev-card label { font-size:0.72rem; color:var(--ivory-dim); display:block; margin-bottom:0.25rem; }
+.rev-card strong { font-size:1.3rem; font-weight:700; color:var(--gold); font-family:var(--font-title); }
+
+/* ── REPORTS GRID ───────────────────────── */
+.reports-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem; }
+.report-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r); padding:1.3rem; }
+.report-card h4 { color:var(--ivory); font-size:0.92rem; margin-bottom:0.35rem; }
+.report-card p { color:var(--ivory-dim); font-size:0.78rem; margin-bottom:1rem; line-height:1.5; }
+.report-actions { display:flex; gap:0.5rem; }
+
+/* ── SETTINGS ───────────────────────────── */
+.settings-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem; }
+.settings-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r); padding:1.4rem; }
+.settings-card h3 { color:var(--ivory); font-size:0.95rem; margin-bottom:1rem; }
+.info-row { display:flex; justify-content:space-between; padding:0.45rem 0; border-bottom:1px solid var(--border); font-size:0.83rem; }
+.info-row span { color:var(--ivory-dim); }
+.info-row strong { color:var(--ivory); }
+.form-group { margin-bottom:0.85rem; }
+.form-group label { display:block; font-size:0.78rem; color:var(--sage); margin-bottom:0.3rem; font-weight:500; }
+.form-group input, .form-group select, .form-group textarea { width:100%; background:var(--surface3); border:1px solid var(--border); color:var(--ivory); padding:0.55rem 0.8rem; border-radius:var(--r-sm); font-size:0.85rem; }
+.form-group input:focus, .form-group select:focus { outline:none; border-color:var(--gold); }
+
+/* ── ANALYTICS CHARTS GRID ──────────────── */
+.analytics-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.analytics-grid .chart-card.full { grid-column:span 2; }
+
+/* ── USER TABLE INFO ────────────────────── */
+.user-toolbar { display:flex; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.75rem; flex-wrap:wrap; }
+.user-toolbar select, .user-toolbar input { background:var(--surface2); border:1px solid var(--border); color:var(--ivory); padding:0.45rem 0.8rem; border-radius:var(--r-sm); font-size:0.82rem; }
+
+/* ── TOAST ──────────────────────────────── */
+.toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(13,26,14,0.97); color:var(--ivory); padding:0.7rem 1.4rem; border-radius:40px; font-size:0.85rem; border:1px solid var(--border2); box-shadow:0 8px 32px rgba(0,0,0,0.5); z-index:9999; opacity:0; transition:all .3s ease; pointer-events:none; white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+.toast.gold  { background:var(--gold); color:#000; border-color:var(--gold-bright); font-weight:700; }
+.toast.error { background:var(--ember-dim); color:#e07060; border-color:rgba(201,74,43,0.5); }
+
+/* ── RESPONSIVE ─────────────────────────── */
+@media (max-width:900px) {
+  .charts-row { grid-template-columns:1fr; }
+  .analytics-grid { grid-template-columns:1fr; }
+  .analytics-grid .chart-card.full { grid-column:span 1; }
+  .detail-grid { grid-template-columns:1fr; }
+}
+@media (max-width:768px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .main-content { margin-left:0; }
+  .stat-grid { grid-template-columns:repeat(2,1fr); }
+  .sidebar-overlay { display:block; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:199; opacity:0; pointer-events:none; transition:opacity .3s; }
+  .sidebar-overlay.show { opacity:1; pointer-events:auto; }
+}
+@media (max-width:480px) {
+  .stat-grid { grid-template-columns:1fr; }
+  .toolbar { flex-direction:column; align-items:flex-start; }
+}
+
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ─────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <span class="paw">🐾</span>
+      <div class="logo-text">TADOBA<span>ROAR</span></div>
+    </div>
+    <div class="admin-badge">ADMIN</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">OVERVIEW</div>
+    <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard',this)">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </a>
+    <a class="nav-item" data-page="analytics" onclick="navigate('analytics',this)">
+      <span class="nav-icon">📈</span><span>Analytics</span>
+    </a>
+
+    <div class="nav-section-label">MANAGEMENT</div>
+    <a class="nav-item" data-page="bookings" onclick="navigate('bookings',this)">
+      <span class="nav-icon">🗓️</span><span>Bookings</span>
+      <span class="nav-badge" id="pendingBadge">0</span>
+    </a>
+    <a class="nav-item" data-page="users" onclick="navigate('users',this)">
+      <span class="nav-icon">👥</span><span>Users</span>
+    </a>
+    <a class="nav-item" data-page="zones" onclick="navigate('zones',this)">
+      <span class="nav-icon">🗺️</span><span>Safari Zones</span>
+    </a>
+    <a class="nav-item" data-page="revenue" onclick="navigate('revenue',this)">
+      <span class="nav-icon">💰</span><span>Revenue</span>
+    </a>
+
+    <div class="nav-section-label">EXPORTS</div>
+    <a class="nav-item" data-page="reports" onclick="navigate('reports',this)">
+      <span class="nav-icon">📋</span><span>Reports</span>
+    </a>
+
+    <div class="nav-section-label">SYSTEM</div>
+    <a class="nav-item" data-page="settings" onclick="navigate('settings',this)">
+      <span class="nav-icon">⚙️</span><span>Settings</span>
+    </a>
+    <a class="nav-item" href="index.html" target="_blank">
+      <span class="nav-icon">🌐</span><span>View Website</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin User</div>
+        <div class="admin-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="aacbcec7c3c4eadecbcec5c8cbd8c5cbd884c3c4">[email&#160;protected]</a></div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">⏻</button>
+  </div>
+</aside>
+
+<!-- ── MOBILE TOPBAR ───────────────────────────────── -->
+<div class="mobile-topbar">
+  <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+  <div class="logo">
+    <span class="paw">🐾</span>
+    <div class="logo-text">TADOBA<span>ROAR</span> <small>Admin</small></div>
+  </div>
+  <div style="width:40px"></div>
+</div>
+
+<!-- ── MAIN ────────────────────────────────────────── -->
+<main class="main-content" id="mainContent">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="breadcrumb" id="breadcrumb">Home / Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Search bookings, users..." id="globalSearch" oninput="globalSearchFn(this.value)"/>
+      </div>
+      <button class="topbar-btn" onclick="refreshData()">↻ Refresh</button>
+      <div class="notif-btn" onclick="toggleNotif()">
+        🔔<span class="notif-dot" id="notifDot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PAGE: DASHBOARD
+  ════════════════════════════════════════ -->
+  <div class="page active" id="page-dashboard">
+
+    <!-- Stat Cards -->
+    <div class="stat-grid" id="statGrid"></div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <h3>Booking Trends</h3>
+          <div class="chart-actions">
+            <button class="chip active" onclick="switchTrend('week',this)">7 Days</button>
+            <button class="chip" onclick="switchTrend('month',this)">30 Days</button>
+            <button class="chip" onclick="switchTrend('year',this)">12 Months</button>
+          </div>
+        </div>
+        <canvas id="trendChart" height="90"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><h3>Bookings by Zone</h3></div>
+        <canvas id="zoneChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-header"><h3>Revenue by Month</h3></div>
+        <canvas id="revenueChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><h3>Visitor Types</h3></div>
+        <canvas id="visitorChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><h3>Vehicle Split</h3></div>
+        <canvas id="vehicleChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <h3>Recent Bookings</h3>
+        <button class="btn-sm" onclick="navigate('bookings', document.querySelector('[data-page=bookings]'))">View All →</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="recentTable">
+          <thead>
+            <tr>
+              <th>Booking ID</th><th>Visitor</th><th>Zone</th>
+              <th>Date</th><th>Slot</th><th>Amount</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recentTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PAGE: ANALYTICS
+  ════════════════════════════════════════ -->
+  <div class="page" id="page-analytics">
+    <div class="stat-grid" id="analyticsStatGrid"></div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <h3>Daily Revenue (Last 30 Days)</h3>
+        </div>
+        <canvas id="dailyRevenueChart" height="100"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><h3>Booking Status Split</h3></div>
+        <canvas id="statusChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header"><h3>Zone Performance (Revenue)</h3></div>
+        <canvas id="zoneRevenueChart" height="90"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PAGE: BOOKINGS
+  ════════════════════════════════════════ -->
+  <div class="page" id="page-bookings">
+    <div class="toolbar">
+      <div class="toolbar-filters">
+        <select id="filterStatus" onchange="filterBookings()">
+          <option value="">All Status</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="pending">Pending</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select id="filterZone" onchange="filterBookings()">
+          <option value="">All Zones</option>
+          <option value="moharli">Moharli</option>
+          <option value="tadoba">Tadoba</option>
+          <option value="navegaon">Navegaon</option>
+          <option value="kolsa">Kolsa</option>
+          <option value="peth">Peth</option>
+          <option value="pangdi">Pangdi</option>
+        </select>
+        <input type="date" id="filterDate" onchange="filterBookings()" placeholder="Filter by date"/>
+        <button class="btn-sm outline" onclick="clearFilters()">✕ Clear</button>
+      </div>
+      <div class="toolbar-actions">
+        <button class="export-btn pdf" onclick="exportPDF('bookings')">⬇ PDF</button>
+        <button class="export-btn excel" onclick="exportExcel('bookings')">⬇ Excel</button>
+      </div>
+    </div>
+    <div class="results-info" id="bookingResultsInfo"></div>
+    <div class="table-wrap">
+      <table class="data-table" id="bookingsTable">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"/></th>
+            <th onclick="sortTable('bookings','id')" class="sortable">Booking ID ↕</th>
+            <th onclick="sortTable('bookings','visitorName')" class="sortable">Visitor ↕</th>
+            <th onclick="sortTable('bookings','zone')" class="sortable">Zone ↕</th>
+            <th onclick="sortTable('bookings','date')" class="sortable">Safari Date ↕</th>
+            <th>Slot</th>
+            <th>Visitors</th>
+            <th>Vehicle</th>
+            <th onclick="sortTable('bookings','amount')" class="sortable">Amount ↕</th>
+            <th onclick="sortTable('bookings','status')" class="sortable">Status ↕</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsTableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="bookingsPagination"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PAGE: USERS
+  ════════════════════════════════════════ -->
+  <div class="page" id="page-users">
+    <div class="toolbar">
+      <div class="toolbar-filters">
+        <select id="filterRole" onchange="filterUsers()">
+          <option value="">All Roles</option>
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+        <input type="text" id="filterUserSearch" placeholder="Search by name/email..." oninput="filterUsers()"/>
+      </div>
+      <div class="toolbar-actions">
+        <button class="export-btn pdf" onclick="exportPDF('users')">⬇ PDF</button>
+        <button class="export-btn excel" onclick="exportExcel('users')">⬇ Excel</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="usersTable">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Email</th><th>Mobile</th>
+            <th>Role</th><th>Joined</th><th>Total Bookings</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PAGE: ZONES
+  ════════════════════════════════════════ -->
+  <div class="page" id="page-zones">
+    <div class="toolbar">
+      <div class="toolbar-filters"></div>
+      <div class="toolbar-actions">
+        <button class="export-btn excel" onclick="exportExcel('zones')">⬇ Excel</button>
+        <button class="export-btn pdf" onclick="exportPDF('zones')">⬇ PDF</button>
+      </div>
+    </div>
+    <div class="zones-admin-grid" id="zonesAdminGrid"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PAGE: REVENUE
+  ════════════════════════════════════════ -->
+  <div class="page" id="page-revenue">
+    <div class="stat-grid" id="revenueStatGrid"></div>
+    <div class="toolbar" style="margin-top:1.5rem">
+      <div class="toolbar-filters">
+        <select id="filterRevenueMonth" onchange="filterRevenue()">
+          <option value="">All Months</option>
+          <option value="1">January</option><option value="2">February</option>
+          <option value="3">March</option><option value="4">April</option>
+          <option value="5">May</option><option value="6">June</option>
+          <option value="7">July</option><option value="8">August</option>
+          <option value="9">September</option><option value="10">October</option>
+          <option value="11">November</option><option value="12">December</option>
+        </select>
+      </div>
+      <div class="toolbar-actions">
+        <button class="export-btn pdf" onclick="exportPDF('revenue')">⬇ Revenue PDF</button>
+        <button class="export-btn excel" onclick="exportExcel('revenue')">⬇ Revenue Excel</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="revenueTable">
+        <thead>
+          <tr>
+            <th>Booking ID</th><th>Visitor</th><th>Zone</th><th>Date</th>
+            <th>Vehicle</th><th>Visitors</th><th>Type</th><th>Amount</th><th>Payment ID</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="revenueTableBody"></tbody>
+      </table>
+    </div>
+    <div class="revenue-total" id="revenueTotal"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PAGE: REPORTS
+  ════════════════════════════════════════ -->
+  <div class="page" id="page-reports">
+    <div class="reports-grid">
+
+      <div class="report-card">
+        <div class="report-icon">📋</div>
+        <h3>All Bookings Report</h3>
+        <p>Complete list of all safari bookings with full details including visitor info, zone, payment status.</p>
+        <div class="report-actions">
+          <button class="export-btn pdf" onclick="exportPDF('bookings')">⬇ PDF</button>
+          <button class="export-btn excel" onclick="exportExcel('bookings')">⬇ Excel</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon">💰</div>
+        <h3>Revenue Report</h3>
+        <p>Detailed revenue breakdown with zone-wise, vehicle-wise and monthly summaries.</p>
+        <div class="report-actions">
+          <button class="export-btn pdf" onclick="exportPDF('revenue')">⬇ PDF</button>
+          <button class="export-btn excel" onclick="exportExcel('revenue')">⬇ Excel</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon">👥</div>
+        <h3>Users Report</h3>
+        <p>All registered users with contact details, registration date and booking count.</p>
+        <div class="report-actions">
+          <button class="export-btn pdf" onclick="exportPDF('users')">⬇ PDF</button>
+          <button class="export-btn excel" onclick="exportExcel('users')">⬇ Excel</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon">🗺️</div>
+        <h3>Zone Performance Report</h3>
+        <p>Safari zone-wise booking count, revenue, occupancy rates and slot utilization.</p>
+        <div class="report-actions">
+          <button class="export-btn pdf" onclick="exportPDF('zones')">⬇ PDF</button>
+          <button class="export-btn excel" onclick="exportExcel('zones')">⬇ Excel</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon">✅</div>
+        <h3>Confirmed Bookings</h3>
+        <p>Only confirmed/active bookings for operational reference at entry gates.</p>
+        <div class="report-actions">
+          <button class="export-btn pdf" onclick="exportFilteredPDF('confirmed')">⬇ PDF</button>
+          <button class="export-btn excel" onclick="exportFilteredExcel('confirmed')">⬇ Excel</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon">📅</div>
+        <h3>Today's Safari Report</h3>
+        <p>All bookings scheduled for today — quick reference for gate management staff.</p>
+        <div class="report-actions">
+          <button class="export-btn pdf" onclick="exportTodayPDF()">⬇ PDF</button>
+          <button class="export-btn excel" onclick="exportTodayExcel()">⬇ Excel</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon">❌</div>
+        <h3>Cancelled Bookings</h3>
+        <p>Cancelled bookings list for refund processing and analysis of cancellation patterns.</p>
+        <div class="report-actions">
+          <button class="export-btn pdf" onclick="exportFilteredPDF('cancelled')">⬇ PDF</button>
+          <button class="export-btn excel" onclick="exportFilteredExcel('cancelled')">⬇ Excel</button>
+        </div>
+      </div>
+
+      <div class="report-card full-width">
+        <div class="report-icon">📦</div>
+        <h3>Full Data Export</h3>
+        <p>Export everything — bookings, users, zones, and revenue — in a single Excel workbook with multiple sheets.</p>
+        <div class="report-actions">
+          <button class="export-btn excel big" onclick="exportFullExcel()">⬇ Full Excel Workbook (.xlsx)</button>
+          <button class="export-btn pdf big" onclick="exportFullPDF()">⬇ Full PDF Report</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PAGE: SETTINGS
+  ════════════════════════════════════════ -->
+  <div class="page" id="page-settings">
+    <div class="settings-grid">
+      <div class="settings-card">
+        <h3>🔐 Change Password</h3>
+        <div class="form-group"><label>Current Password</label><input type="password" placeholder="••••••••"/></div>
+        <div class="form-group"><label>New Password</label><input type="password" placeholder="••••••••"/></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" placeholder="••••••••"/></div>
+        <button class="btn-primary" onclick="showToast('Password updated successfully','gold')">Update Password</button>
+      </div>
+      <div class="settings-card">
+        <h3>🌐 Website Settings</h3>
+        <div class="form-group"><label>Booking Window (days ahead)</label><input type="number" value="30"/></div>
+        <div class="form-group"><label>Max Visitors per Booking</label><input type="number" value="6"/></div>
+        <div class="form-group"><label>Cancellation Window (hours)</label><input type="number" value="24"/></div>
+        <div class="form-group"><label>SMS Notifications</label>
+          <select><option>Enabled</option><option>Disabled</option></select>
+        </div>
+        <button class="btn-primary" onclick="showToast('Settings saved','gold')">Save Settings</button>
+      </div>
+      <div class="settings-card">
+        <h3>💰 Pricing Configuration</h3>
+        <div class="form-group"><label>Jeep Safari Base Price (₹)</label><input type="number" value="2500"/></div>
+        <div class="form-group"><label>Canter Per Person (₹)</label><input type="number" value="1200"/></div>
+        <div class="form-group"><label>Indian Entry Fee (₹/person)</label><input type="number" value="200"/></div>
+        <div class="form-group"><label>Foreign Entry Fee (₹/person)</label><input type="number" value="800"/></div>
+        <div class="form-group"><label>Guide Fee (₹)</label><input type="number" value="400"/></div>
+        <button class="btn-primary" onclick="showToast('Pricing updated','gold')">Update Pricing</button>
+      </div>
+      <div class="settings-card">
+        <h3>📋 System Info</h3>
+        <div class="info-row"><span>Version</span><strong>TadobaRoar v1.0.0</strong></div>
+        <div class="info-row"><span>University</span><strong>SPPU, Pune</strong></div>
+        <div class="info-row"><span>Programme</span><strong>MCA Semester II</strong></div>
+        <div class="info-row"><span>Guide</span><strong>Prof. Bhupali Bhattu</strong></div>
+        <div class="info-row"><span>Developers</span><strong>Harshal P. & Sarvadnya L.</strong></div>
+        <div class="info-row"><span>Institute</span><strong>ZIBACAR, Pune</strong></div>
+        <div class="info-row"><span>Year</span><strong>2025–2026</strong></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── BOOKING DETAIL MODAL ─────────────────────── -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Booking Details</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="bookingModalBody"></div>
+    <div class="modal-footer">
+      <button class="export-btn pdf" onclick="exportSinglePDF()">⬇ Download PDF</button>
+      <select id="statusChangeSelect" style="background:var(--moss);border:1px solid var(--border);color:var(--ivory);padding:0.5rem 0.75rem;border-radius:6px;font-size:0.85rem;">
+        <option value="confirmed">Confirmed</option>
+        <option value="pending">Pending</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <button class="btn-primary" onclick="updateBookingStatus()">Update Status</button>
+      <button class="btn-outline" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Sidebar overlay for mobile -->
+
+<!-- Sidebar overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  TADOBAROAR — ADMIN PANEL  (Complete + Live Booking Sync)   ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+// ── LIVE DATA STORE ────────────────────────────────────────────
+const DEMO_BOOKINGS = [
+  { id:'TBR-2025-0001', visitorName:'Rohit Sharma',   email:'rohit@example.com',   mobile:'9876543210', zone:'moharli',  zoneName:'Moharli Gate',  date:'2025-10-15', slot:'morning', slotTime:'06:00 AM – 10:00 AM', visitors:2, vehicle:'jeep',   visitorType:'indian',  amount:3700, status:'confirmed', bookingDate:'2025-10-01', paymentId:'PAY-001' },
+  { id:'TBR-2025-0002', visitorName:'Priya Desai',    email:'priya@example.com',   mobile:'9876543211', zone:'tadoba',   zoneName:'Tadoba Gate',   date:'2025-10-16', slot:'evening', slotTime:'03:00 PM – 07:00 PM', visitors:4, vehicle:'jeep',   visitorType:'indian',  amount:5200, status:'confirmed', bookingDate:'2025-10-02', paymentId:'PAY-002' },
+  { id:'TBR-2025-0003', visitorName:'Amit Kulkarni',  email:'amit@example.com',    mobile:'9988776655', zone:'navegaon', zoneName:'Navegaon Gate', date:'2025-10-17', slot:'morning', slotTime:'06:00 AM – 10:00 AM', visitors:2, vehicle:'canter', visitorType:'indian',  amount:2800, status:'pending',   bookingDate:'2025-10-03', paymentId:'PAY-003' },
+  { id:'TBR-2025-0004', visitorName:'Sarah Johnson',  email:'sarah@example.com',   mobile:'9000011111', zone:'kolsa',    zoneName:'Kolsa Gate',    date:'2025-10-18', slot:'morning', slotTime:'06:00 AM – 10:00 AM', visitors:3, vehicle:'jeep',   visitorType:'foreign', amount:6200, status:'confirmed', bookingDate:'2025-10-04', paymentId:'PAY-004' },
+  { id:'TBR-2025-0005', visitorName:'Sneha Lohkare',  email:'sneha@example.com',   mobile:'9123456780', zone:'peth',     zoneName:'Peth Gate',     date:'2025-10-19', slot:'evening', slotTime:'03:00 PM – 07:00 PM', visitors:2, vehicle:'jeep',   visitorType:'indian',  amount:3300, status:'cancelled', bookingDate:'2025-10-05', paymentId:'PAY-005' },
+  { id:'TBR-2025-0006', visitorName:'Vikram Patil',   email:'vikram@example.com',  mobile:'9012345678', zone:'pangdi',   zoneName:'Pangdi Gate',   date:'2025-10-20', slot:'morning', slotTime:'06:00 AM – 10:00 AM', visitors:6, vehicle:'jeep',   visitorType:'indian',  amount:4600, status:'confirmed', bookingDate:'2025-10-06', paymentId:'PAY-006' },
+  { id:'TBR-2025-0007', visitorName:'Anjali Mehta',   email:'anjali@example.com',  mobile:'9876501234', zone:'moharli',  zoneName:'Moharli Gate',  date:'2025-10-21', slot:'morning', slotTime:'06:00 AM – 10:00 AM', visitors:1, vehicle:'jeep',   visitorType:'indian',  amount:3100, status:'confirmed', bookingDate:'2025-10-07', paymentId:'PAY-007' },
+  { id:'TBR-2025-0008', visitorName:'Rahul Sharma',   email:'rahul@example.com',   mobile:'9811223344', zone:'tadoba',   zoneName:'Tadoba Gate',   date:'2025-10-22', slot:'evening', slotTime:'03:00 PM – 07:00 PM', visitors:4, vehicle:'canter', visitorType:'indian',  amount:5600, status:'pending',   bookingDate:'2025-10-08', paymentId:'PAY-008' },
+  { id:'TBR-2025-0009', visitorName:'Meera Joshi',    email:'meera@example.com',   mobile:'9765432100', zone:'kolsa',    zoneName:'Kolsa Gate',    date:'2025-11-02', slot:'morning', slotTime:'06:00 AM – 10:00 AM', visitors:2, vehicle:'jeep',   visitorType:'indian',  amount:3100, status:'confirmed', bookingDate:'2025-10-20', paymentId:'PAY-009' },
+  { id:'TBR-2025-0010', visitorName:'Carlos Rivera',  email:'carlos@example.com',  mobile:'9900112233', zone:'tadoba',   zoneName:'Tadoba Gate',   date:'2025-11-05', slot:'evening', slotTime:'03:00 PM – 07:00 PM', visitors:2, vehicle:'jeep',   visitorType:'foreign', amount:5300, status:'confirmed', bookingDate:'2025-10-22', paymentId:'PAY-010' }
+];
+
+const DEMO_USERS = [
+  { id:'u001', name:'Admin User',           email:'admin@tadobaroar.in',  mobile:'9876543210', role:'admin', createdAt:'2025-01-01' },
+  { id:'u002', name:'Harshal Pimpalshende', email:'harshal@example.com',  mobile:'9876543211', role:'user',  createdAt:'2025-01-15' },
+  { id:'u003', name:'Sarvadnya Lohkare',    email:'sarvadnya@example.com',mobile:'9876543212', role:'user',  createdAt:'2025-01-20' },
+  { id:'u004', name:'Rohit Sharma',         email:'rohit@example.com',    mobile:'9876543210', role:'user',  createdAt:'2025-02-01' },
+  { id:'u005', name:'Priya Desai',          email:'priya@example.com',    mobile:'9876543211', role:'user',  createdAt:'2025-02-10' },
+  { id:'u006', name:'Sarah Johnson',        email:'sarah@example.com',    mobile:'9000011111', role:'user',  createdAt:'2025-03-01' }
+];
+
+const ZONES_META = {
+  moharli:'Moharli Gate', tadoba:'Tadoba Gate', navegaon:'Navegaon Gate',
+  kolsa:'Kolsa Gate', peth:'Peth Gate', pangdi:'Pangdi Gate'
+};
+
+// ── STATE ──────────────────────────────────────────────────────
+let bookingsData = [];
+let usersData    = [];
+let currentPage  = 'dashboard';
+let filterStatus = '', filterZone = '', filterDate = '';
+let bPage = 1;
+const PER_PAGE = 10;
+let selectedId  = null;
+let selectedAll = false;
+window._charts  = {};
+
+// ── LOAD LIVE DATA ─────────────────────────────────────────────
+function loadData() {
+  // Pull real bookings made in index.html via localStorage
+  const live = JSON.parse(localStorage.getItem('tadoba_bookings') || '[]');
+  const normalized = live.map(b => ({
+    id:          b.id || ('TBR-LIVE-' + Math.random().toString(36).slice(2,7).toUpperCase()),
+    visitorName: b.name || b.visitorName || 'Unknown',
+    email:       b.email || '',
+    mobile:      b.mobile || '',
+    zone:        b.zone || '',
+    zoneName:    b.zoneName || ZONES_META[b.zone] || b.zone,
+    date:        b.date || '',
+    slot:        b.slot || '',
+    slotTime:    b.slotTime || b.slotLabel || (b.slot === 'morning' ? '06:00 AM – 10:00 AM' : '03:00 PM – 07:00 PM'),
+    visitors:    b.visitors || 1,
+    vehicle:     b.vehicle || 'jeep',
+    visitorType: b.visitorType || 'indian',
+    amount:      b.amount || 0,
+    idType:      b.idType || '',
+    idNumber:    b.idNumber || '',
+    address:     b.address || '',
+    status:      b.status || 'confirmed',
+    bookingDate: (b.bookedAt || b.bookingDate || '').slice(0,10),
+    paymentId:   b.paymentId || ('PAY-LIVE-' + Date.now())
+  }));
+
+  // Merge demo + live (live overrides demo with same ID)
+  const demoMap = {};
+  DEMO_BOOKINGS.forEach(b => demoMap[b.id] = b);
+  normalized.forEach(b => demoMap[b.id] = b);
+  bookingsData = Object.values(demoMap).sort((a,b) => b.bookingDate.localeCompare(a.bookingDate));
+
+  // Add new users from live bookings
+  const userMap = {};
+  DEMO_USERS.forEach(u => userMap[u.email] = u);
+  normalized.forEach(b => {
+    if (!userMap[b.email]) {
+      userMap[b.email] = { id:'u-live-'+Object.keys(userMap).length, name:b.visitorName, email:b.email, mobile:b.mobile, role:'user', createdAt:b.bookingDate||new Date().toISOString().slice(0,10) };
+    }
+  });
+  usersData = Object.values(userMap);
+}
+
+// Save modified bookings back to localStorage
+function saveData() {
+  const liveIds = new Set(JSON.parse(localStorage.getItem('tadoba_bookings') || '[]').map(b => b.id));
+  const liveModified = bookingsData.filter(b => liveIds.has(b.id)).map(b => ({
+    ...b, name: b.visitorName
+  }));
+  localStorage.setItem('tadoba_bookings', JSON.stringify(liveModified));
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  showPage('dashboard');
+
+  // Live-sync: if index.html makes a booking in another tab, refresh
+  window.addEventListener('storage', e => {
+    if (e.key === 'tadoba_bookings') {
+      loadData();
+      if (currentPage !== 'settings' && currentPage !== 'reports') {
+        showPage(currentPage);
+        showToast('📍 New booking detected — data refreshed', 'gold');
+      }
+    }
+  });
+});
+
+// ── PAGE ROUTING ───────────────────────────────────────────────
+function showPage(page) {
+  currentPage = page;
+  loadData(); // Always reload fresh
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.page === page));
+  document.querySelectorAll('.page').forEach(el => {
+    const isActive = el.id === 'page-' + page;
+    el.style.display = isActive ? 'block' : 'none';
+    el.classList.toggle('active', isActive);
+  });
+  const TITLES = { dashboard:'Dashboard', analytics:'Analytics', bookings:'Bookings',
+    users:'Users', zones:'Zone Management', revenue:'Revenue', reports:'Reports', settings:'Settings' };
+  setEl('pageTitle', TITLES[page] || page);
+  closeSidebar();
+
+  setTimeout(() => {
+    if (page==='dashboard')  renderDashboard();
+    if (page==='analytics')  renderAnalytics();
+    if (page==='bookings')   { bPage=1; renderBookings(); }
+    if (page==='users')      renderUsers();
+    if (page==='zones')      renderZones();
+    if (page==='revenue')    renderRevenue();
+    if (page==='reports')    renderReports();
+    if (page==='settings')   {} // static
+  }, 30);
+}
+
+// ── SIDEBAR ────────────────────────────────────────────────────
+function navigate(page, el) { showPage(page); }
+function toggleSidebar() {
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.querySelector('.sidebar')?.classList.remove('open');
+  document.getElementById('sidebarOverlay')?.classList.remove('show');
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────
+function renderDashboard() {
+  const confirmed = bookingsData.filter(b => b.status==='confirmed');
+  const pending   = bookingsData.filter(b => b.status==='pending');
+  const cancelled = bookingsData.filter(b => b.status==='cancelled');
+  const revenue   = confirmed.reduce((s,b) => s+(b.amount||0), 0);
+  const today     = new Date().toISOString().slice(0,10);
+  const todayBkgs = bookingsData.filter(b => b.bookingDate===today).length;
+  const liveCount = JSON.parse(localStorage.getItem('tadoba_bookings')||'[]').length;
+
+  // Stat grid
+  const grid = document.getElementById('statGrid');
+  if (grid) grid.innerHTML = [
+    { icon:'📋', label:'Total Bookings', val: bookingsData.length, color:'blue', id:'stat-total' },
+    { icon:'✅', label:'Confirmed',      val: confirmed.length,    color:'green', id:'stat-confirmed' },
+    { icon:'⏳', label:'Pending',        val: pending.length,      color:'gold', id:'stat-pending' },
+    { icon:'❌', label:'Cancelled',      val: cancelled.length,    color:'red', id:'stat-cancelled' },
+    { icon:'💰', label:'Total Revenue',  val: '₹'+revenue.toLocaleString(), color:'green', id:'stat-revenue' },
+    { icon:'🎯', label:'Live Bookings',  val: liveCount + ' new',  color:'gold', id:'stat-live' }
+  ].map(s => `
+    <div class="stat-card" onclick="showPage('bookings')">
+      <div class="stat-icon ${s.color}">${s.icon}</div>
+      <div class="stat-body">
+        <div class="stat-val" id="${s.id}">${s.val}</div>
+        <div class="stat-lbl">${s.label}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Recent table
+  const tbody = document.getElementById('recentTableBody');
+  if (tbody) tbody.innerHTML = bookingsData.slice(0,8).map(b => `
+    <tr onclick="viewBooking('${b.id}')" style="cursor:pointer;">
+      <td><span class="booking-id">${b.id}</span></td>
+      <td><div class="visitor-cell"><span class="v-avatar">${b.visitorName[0]}</span>${b.visitorName}</div></td>
+      <td>${b.zoneName}</td>
+      <td>${b.date}</td>
+      <td class="amount">₹${(b.amount||0).toLocaleString()}</td>
+      <td><span class="badge badge-${b.status}">${b.status}</span></td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="empty">No bookings yet</td></tr>';
+
+  // Trend chart
+  renderTrendChart('week');
+  renderZonePieChart();
+}
+
+function renderTrendChart(range) {
+  destroyChart('trendChart');
+  const ctx = document.getElementById('trendChart');
+  if (!ctx) return;
+  let labels=[], counts=[], revenues=[];
+  const now = new Date();
+  const days = range==='week' ? 7 : range==='month' ? 30 : 90;
+  for (let i=days-1; i>=0; i--) {
+    const d = new Date(now); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    labels.push(d.toLocaleDateString('en-IN',{month:'short',day:'numeric'}));
+    const dayBkgs = bookingsData.filter(b => b.bookingDate===ds);
+    counts.push(dayBkgs.length);
+    revenues.push(dayBkgs.filter(b=>b.status==='confirmed').reduce((s,b)=>s+(b.amount||0),0));
+  }
+  window._charts['trendChart'] = new Chart(ctx, {
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'Bookings', data:counts, borderColor:'#e5a81a', backgroundColor:'rgba(229,168,26,0.1)', tension:0.4, fill:true, yAxisID:'y', pointRadius:3, pointBackgroundColor:'#e5a81a' },
+      { label:'Revenue (₹)', data:revenues, borderColor:'#7ec67f', backgroundColor:'rgba(126,198,127,0.08)', tension:0.4, fill:false, yAxisID:'y1', pointRadius:2, pointBackgroundColor:'#7ec67f' }
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{ legend:{labels:{color:'#8a9e88',usePointStyle:true}} },
+      scales:{
+        y:{ beginAtZero:true, ticks:{color:'#8a9e88',stepSize:1}, grid:{color:'rgba(126,198,127,0.06)'} },
+        y1:{ position:'right', beginAtZero:true, ticks:{color:'#7ec67f', callback:v=>'₹'+v.toLocaleString()}, grid:{display:false} },
+        x:{ ticks:{color:'#8a9e88', maxTicksLimit:8}, grid:{color:'rgba(126,198,127,0.04)'} }
+      }
+    }
+  });
+}
+
+function switchTrend(range, btn) {
+  document.querySelectorAll('[onclick^="switchTrend"]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTrendChart(range);
+}
+
+function renderZonePieChart() {
+  destroyChart('zoneChart');
+  const ctx = document.getElementById('zoneChart');
+  if (!ctx) return;
+  const zones = Object.keys(ZONES_META);
+  const data = zones.map(z => bookingsData.filter(b=>b.zone===z&&b.status!=='cancelled').length);
+  window._charts['zoneChart'] = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels:zones.map(z=>ZONES_META[z].replace(' Gate','')), datasets:[{
+      data, backgroundColor:['#e5a81a','#7ec67f','#3b82f6','#c94a2b','#a855f7','#06b6d4'],
+      borderWidth:0, hoverOffset:6
+    }]},
+    options:{ responsive:true, plugins:{ legend:{ position:'right', labels:{ color:'#8a9e88', usePointStyle:true, font:{size:11} } } } }
+  });
+}
+
+// ── ANALYTICS ─────────────────────────────────────────────────
+function renderAnalytics() {
+  renderRevenueChart();
+  renderStatusChart();
+  renderZoneRevenueChart();
+  renderVisitorChart();
+  renderVehicleChart();
+}
+
+function renderRevenueChart() {
+  destroyChart('revenueChart');
+  const ctx = document.getElementById('revenueChart');
+  if (!ctx) return;
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const data = months.map((_,i) =>
+    bookingsData.filter(b=>{const d=new Date(b.bookingDate||b.date); return d.getMonth()===i && b.status==='confirmed';})
+      .reduce((s,b)=>s+(b.amount||0),0)
+  );
+  window._charts['revenueChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{ labels:months, datasets:[{ label:'Revenue (₹)', data,
+      backgroundColor:'rgba(229,168,26,0.7)', borderColor:'#e5a81a', borderWidth:1, borderRadius:5
+    }]},
+    options:{ responsive:true, plugins:{legend:{display:false}},
+      scales:{ y:{beginAtZero:true, ticks:{color:'#8a9e88',callback:v=>'₹'+v.toLocaleString()}, grid:{color:'rgba(255,255,255,0.04)'}}, x:{ticks:{color:'#8a9e88'}} }
+    }
+  });
+}
+
+function renderStatusChart() {
+  destroyChart('statusChart');
+  const ctx = document.getElementById('statusChart');
+  if (!ctx) return;
+  const c = bookingsData.filter(b=>b.status==='confirmed').length;
+  const p = bookingsData.filter(b=>b.status==='pending').length;
+  const x = bookingsData.filter(b=>b.status==='cancelled').length;
+  window._charts['statusChart'] = new Chart(ctx, {
+    type:'pie',
+    data:{ labels:['Confirmed','Pending','Cancelled'], datasets:[{
+      data:[c,p,x], backgroundColor:['#4d9952','#e5a81a','#c94a2b'], borderWidth:0
+    }]},
+    options:{ responsive:true, plugins:{ legend:{ position:'bottom', labels:{ color:'#8a9e88', usePointStyle:true } } } }
+  });
+}
+
+function renderZoneRevenueChart() {
+  destroyChart('zoneRevenueChart');
+  const ctx = document.getElementById('zoneRevenueChart');
+  if (!ctx) return;
+  const zones = Object.keys(ZONES_META);
+  const data = zones.map(z=>bookingsData.filter(b=>b.zone===z&&b.status==='confirmed').reduce((s,b)=>s+(b.amount||0),0));
+  window._charts['zoneRevenueChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{ labels:zones.map(z=>ZONES_META[z].replace(' Gate','')), datasets:[{
+      label:'Revenue (₹)', data, backgroundColor:'rgba(126,198,127,0.7)', borderColor:'#7ec67f', borderWidth:1, borderRadius:5
+    }]},
+    options:{ indexAxis:'y', responsive:true, plugins:{legend:{display:false}},
+      scales:{ x:{beginAtZero:true, ticks:{color:'#8a9e88',callback:v=>'₹'+v.toLocaleString()}, grid:{color:'rgba(255,255,255,0.04)'}}, y:{ticks:{color:'#8a9e88'}} }
+    }
+  });
+}
+
+function renderVisitorChart() {
+  destroyChart('visitorChart');
+  const ctx = document.getElementById('visitorChart');
+  if (!ctx) return;
+  const indian  = bookingsData.filter(b=>b.visitorType==='indian').length;
+  const foreign = bookingsData.filter(b=>b.visitorType==='foreign').length;
+  window._charts['visitorChart'] = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels:['Indian','Foreign'], datasets:[{ data:[indian,foreign], backgroundColor:['#3b82f6','#a855f7'], borderWidth:0, hoverOffset:6 }]},
+    options:{ responsive:true, plugins:{ legend:{ position:'bottom', labels:{ color:'#8a9e88', usePointStyle:true } } } }
+  });
+}
+
+function renderVehicleChart() {
+  destroyChart('vehicleChart');
+  const ctx = document.getElementById('vehicleChart');
+  if (!ctx) return;
+  const jeep   = bookingsData.filter(b=>b.vehicle==='jeep').length;
+  const canter = bookingsData.filter(b=>b.vehicle==='canter').length;
+  window._charts['vehicleChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{ labels:['Jeep Safari','Canter Safari'], datasets:[{ label:'Bookings',
+      data:[jeep,canter], backgroundColor:['rgba(229,168,26,0.7)','rgba(59,130,246,0.7)'],
+      borderColor:['#e5a81a','#3b82f6'], borderWidth:1, borderRadius:5
+    }]},
+    options:{ responsive:true, plugins:{legend:{display:false}},
+      scales:{ y:{beginAtZero:true, ticks:{color:'#8a9e88',stepSize:1}, grid:{color:'rgba(255,255,255,0.04)'}}, x:{ticks:{color:'#8a9e88'}} }
+    }
+  });
+}
+
+// ── BOOKINGS TABLE ─────────────────────────────────────────────
+function getFilteredBookings() {
+  let data = [...bookingsData];
+  if (filterStatus) data = data.filter(b=>b.status===filterStatus);
+  if (filterZone)   data = data.filter(b=>b.zone===filterZone);
+  if (filterDate)   data = data.filter(b=>b.date===filterDate);
+  const q = (document.getElementById('searchBox')?.value||'').toLowerCase();
+  if (q) data = data.filter(b =>
+    b.id.toLowerCase().includes(q) ||
+    b.visitorName.toLowerCase().includes(q) ||
+    b.email.toLowerCase().includes(q) ||
+    b.mobile.includes(q)
+  );
+  return data;
+}
+
+function renderBookings() {
+  const data   = getFilteredBookings();
+  const total  = data.length;
+  const pages  = Math.max(1, Math.ceil(total/PER_PAGE));
+  bPage = Math.min(bPage, pages);
+  const slice  = data.slice((bPage-1)*PER_PAGE, bPage*PER_PAGE);
+
+  // Live badge on any new booking from index.html
+  const liveIds = new Set(JSON.parse(localStorage.getItem('tadoba_bookings')||'[]').map(b=>b.id));
+
+  const tbody = document.getElementById('bookingsTableBody');
+  if (!tbody) return;
+
+  tbody.innerHTML = slice.length ? slice.map(b => `
+    <tr class="${liveIds.has(b.id)?'row-live':''}" data-id="${b.id}">
+      <td><input type="checkbox" class="row-cb" value="${b.id}" onchange="updateBulkBar()"/></td>
+      <td>
+        <span class="booking-id">${b.id}</span>
+        ${liveIds.has(b.id)?'<span class="live-tag">LIVE</span>':''}
+      </td>
+      <td><div class="visitor-cell"><span class="v-avatar">${b.visitorName[0]}</span><div><strong>${b.visitorName}</strong><small>${b.email}</small></div></div></td>
+      <td>${b.mobile}</td>
+      <td>${b.zoneName}</td>
+      <td>${b.date}<br/><small>${b.slotTime||b.slot}</small></td>
+      <td>${b.visitors} × ${b.vehicle}</td>
+      <td class="amount">₹${(b.amount||0).toLocaleString()}</td>
+      <td><span class="badge badge-${b.status}">${b.status}</span></td>
+      <td>
+        <button class="btn-sm outline" onclick="viewBooking('${b.id}')">👁 View</button>
+        ${b.status!=='cancelled'?`<button class="btn-sm danger" onclick="quickCancel('${b.id}')">✕</button>`:''}
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="10" class="empty">No bookings match your filters</td></tr>`;
+
+  setEl('bookingResultsInfo', `Showing ${Math.min(slice.length,PER_PAGE)} of ${total} bookings`);
+
+  // Pagination
+  const pag = document.getElementById('bookingsPagination');
+  if (pag) pag.innerHTML = `
+    <button class="btn-sm outline" onclick="bPageGo(-1)" ${bPage<=1?'disabled':''}>← Prev</button>
+    <span style="color:var(--ivory-dim);font-size:0.82rem;">Page ${bPage} / ${pages}</span>
+    <button class="btn-sm outline" onclick="bPageGo(1)" ${bPage>=pages?'disabled':''}>Next →</button>
+  `;
+}
+
+function bPageGo(dir) { bPage = Math.max(1, bPage+dir); renderBookings(); }
+
+function filterBookings() {
+  filterStatus = document.getElementById('filterStatus')?.value||'';
+  filterZone   = document.getElementById('filterZone')?.value||'';
+  filterDate   = document.getElementById('filterDate')?.value||'';
+  bPage = 1;
+  renderBookings();
+}
+
+function searchBookings() { bPage=1; renderBookings(); }
+
+function clearFilters() {
+  filterStatus=filterZone=filterDate='';
+  ['filterStatus','filterZone','filterDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const sb = document.getElementById('searchBox'); if(sb) sb.value='';
+  bPage=1; renderBookings();
+}
+
+function toggleSelectAll(cb) {
+  document.querySelectorAll('.row-cb').forEach(c=>c.checked=cb.checked);
+  updateBulkBar();
+}
+
+function updateBulkBar() {
+  const checked = document.querySelectorAll('.row-cb:checked').length;
+  const bar = document.getElementById('bulkBar');
+  if (bar) bar.style.display = checked>0 ? 'flex' : 'none';
+  setEl('bulkCount', checked + ' selected');
+}
+
+function bulkCancel() {
+  const ids = [...document.querySelectorAll('.row-cb:checked')].map(c=>c.value);
+  if (!confirm('Cancel ' + ids.length + ' booking(s)?')) return;
+  ids.forEach(id => { const b = bookingsData.find(x=>x.id===id); if(b) b.status='cancelled'; });
+  saveData(); renderBookings(); showToast(ids.length + ' bookings cancelled');
+}
+
+function quickCancel(id) {
+  if (!confirm('Cancel booking ' + id + '?')) return;
+  const b = bookingsData.find(x=>x.id===id);
+  if (b) { b.status='cancelled'; saveData(); renderBookings(); showToast('Booking cancelled'); }
+}
+
+// ── BOOKING DETAIL MODAL ───────────────────────────────────────
+function viewBooking(id) {
+  const b = bookingsData.find(x=>x.id===id);
+  if (!b) return;
+  selectedId = id;
+  const liveIds = new Set(JSON.parse(localStorage.getItem('tadoba_bookings')||'[]').map(x=>x.id));
+  const isLive = liveIds.has(id);
+
+  document.getElementById('bookingModalBody').innerHTML = `
+    <div class="modal-detail">
+      ${isLive?'<div class="live-banner">🔴 LIVE BOOKING — Made from main website</div>':''}
+      <div class="detail-grid">
+        <div class="detail-section">
+          <h4>👤 Visitor Information</h4>
+          <div class="drow"><span>Name</span><strong>${b.visitorName}</strong></div>
+          <div class="drow"><span>Email</span><strong>${b.email}</strong></div>
+          <div class="drow"><span>Mobile</span><strong>${b.mobile}</strong></div>
+          <div class="drow"><span>Visitor Type</span><strong>${b.visitorType==='foreign'?'Foreign National 🌍':'Indian Citizen 🇮🇳'}</strong></div>
+          ${b.idType?`<div class="drow"><span>ID Proof</span><strong>${b.idType.toUpperCase()} — ${b.idNumber}</strong></div>`:''}
+          ${b.address?`<div class="drow"><span>Address</span><strong>${b.address}</strong></div>`:''}
+        </div>
+        <div class="detail-section">
+          <h4>🗺️ Safari Details</h4>
+          <div class="drow"><span>Booking ID</span><strong>${b.id}</strong></div>
+          <div class="drow"><span>Zone</span><strong>${b.zoneName}</strong></div>
+          <div class="drow"><span>Date</span><strong>${b.date}</strong></div>
+          <div class="drow"><span>Time Slot</span><strong>${b.slotTime||b.slot}</strong></div>
+          <div class="drow"><span>Visitors</span><strong>${b.visitors} person(s)</strong></div>
+          <div class="drow"><span>Vehicle</span><strong>${b.vehicle==='jeep'?'🚙 Jeep Safari':'🚌 Canter Safari'}</strong></div>
+        </div>
+        <div class="detail-section">
+          <h4>💰 Payment Details</h4>
+          <div class="drow"><span>Amount Paid</span><strong class="amount-big">₹${(b.amount||0).toLocaleString()}</strong></div>
+          <div class="drow"><span>Payment ID</span><strong>${b.paymentId||'N/A'}</strong></div>
+          <div class="drow"><span>Booking Date</span><strong>${b.bookingDate||'—'}</strong></div>
+          <div class="drow"><span>Current Status</span><span class="badge badge-${b.status}">${b.status}</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const sel = document.getElementById('statusChangeSelect');
+  if (sel) sel.value = b.status;
+  document.getElementById('bookingModal').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+
+function updateBookingStatus() {
+  const sel = document.getElementById('statusChangeSelect');
+  if (!sel || !selectedId) return;
+  const b = bookingsData.find(x=>x.id===selectedId);
+  if (b) { b.status = sel.value; saveData(); }
+  closeModal();
+  if (currentPage==='bookings') renderBookings();
+  if (currentPage==='dashboard') renderDashboard();
+  showToast('Status updated → ' + sel.value, 'gold');
+}
+
+function closeModal() {
+  document.getElementById('bookingModal')?.classList.remove('active');
+  document.body.style.overflow='';
+}
+
+// ── USERS ──────────────────────────────────────────────────────
+function renderUsers() {
+  const roleFilter = document.getElementById('filterUserRole')?.value||'';
+  const q = (document.getElementById('userSearch')?.value||'').toLowerCase();
+  let data = [...usersData];
+  if (roleFilter) data = data.filter(u=>u.role===roleFilter);
+  if (q) data = data.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+
+  const tbody = document.getElementById('usersTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = data.length ? data.map(u => {
+    const bCount = bookingsData.filter(b=>b.email===u.email).length;
+    const totalSpent = bookingsData.filter(b=>b.email===u.email&&b.status==='confirmed').reduce((s,b)=>s+(b.amount||0),0);
+    return `
+    <tr>
+      <td><div class="visitor-cell"><span class="v-avatar">${u.name[0]}</span><div><strong>${u.name}</strong><small>${u.id}</small></div></div></td>
+      <td>${u.email}</td>
+      <td>${u.mobile||'—'}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-confirmed':'badge-pending'}">${u.role}</span></td>
+      <td>${bCount}</td>
+      <td class="amount">₹${totalSpent.toLocaleString()}</td>
+      <td>${u.createdAt||'—'}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="empty">No users found</td></tr>';
+
+  setEl('userCount', data.length + ' users');
+}
+
+// ── ZONES ──────────────────────────────────────────────────────
+function renderZones() {
+  const ZONES_FULL = [
+    { id:'moharli',  name:'Moharli Gate',  cap:20, priceJeep:2500, priceCanter:1200, status:'open' },
+    { id:'tadoba',   name:'Tadoba Gate',   cap:16, priceJeep:2500, priceCanter:1200, status:'open' },
+    { id:'navegaon', name:'Navegaon Gate', cap:16, priceJeep:2000, priceCanter:1000, status:'open' },
+    { id:'kolsa',    name:'Kolsa Gate',    cap:12, priceJeep:1800, priceCanter:900,  status:'open' },
+    { id:'peth',     name:'Peth Gate',     cap:14, priceJeep:2200, priceCanter:1100, status:'open' },
+    { id:'pangdi',   name:'Pangdi Gate',   cap:14, priceJeep:1800, priceCanter:900,  status:'limited' }
+  ];
+  const container = document.getElementById('zonesManageGrid');
+  if (!container) return;
+  container.innerHTML = ZONES_FULL.map(z => {
+    const bkgs     = bookingsData.filter(b=>b.zone===z.id&&b.status!=='cancelled').length;
+    const revenue  = bookingsData.filter(b=>b.zone===z.id&&b.status==='confirmed').reduce((s,b)=>s+(b.amount||0),0);
+    const morning  = bookingsData.filter(b=>b.zone===z.id&&b.slot==='morning'&&b.status!=='cancelled').length;
+    const evening  = bookingsData.filter(b=>b.zone===z.id&&b.slot==='evening'&&b.status!=='cancelled').length;
+    const occ      = Math.min(100, Math.round(bkgs/z.cap*100));
+    const occColor = occ>80?'var(--ember)':occ>50?'var(--gold)':'var(--sage)';
+    return `
+    <div class="zone-manage-card">
+      <div class="zmc-header">
+        <div><h3>${z.name}</h3><small class="status-chip ${z.status}">${z.status}</small></div>
+        <label class="toggle-switch">
+          <input type="checkbox" ${z.status!=='closed'?'checked':''} onchange="toggleZoneStatus('${z.id}',this,'${z.name}')"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="zmc-stats">
+        <div class="zmc-stat"><span>Capacity</span><strong>${z.cap}</strong></div>
+        <div class="zmc-stat"><span>Bookings</span><strong>${bkgs}</strong></div>
+        <div class="zmc-stat"><span>Revenue</span><strong>₹${revenue.toLocaleString()}</strong></div>
+        <div class="zmc-stat"><span>🌅 Morning</span><strong>${morning}</strong></div>
+        <div class="zmc-stat"><span>🌆 Evening</span><strong>${evening}</strong></div>
+        <div class="zmc-stat"><span>Jeep</span><strong>₹${z.priceJeep}</strong></div>
+      </div>
+      <div class="occ-row">
+        <span>Occupancy ${occ}%</span>
+        <div class="occ-track"><div class="occ-fill" style="width:${occ}%;background:${occColor}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleZoneStatus(id, cb, name) {
+  showToast(name + (cb.checked?' is now Open 🟢':' is now Closed 🔴'), 'gold');
+}
+
+// ── REVENUE ────────────────────────────────────────────────────
+function renderRevenue() {
+  const mf = document.getElementById('revenueMonthFilter')?.value||'';
+  let data = bookingsData.filter(b=>b.status==='confirmed');
+  if (mf) data = data.filter(b=>(b.bookingDate||b.date||'').startsWith(mf));
+
+  const total     = data.reduce((s,b)=>s+(b.amount||0),0);
+  const avgPerBkg = data.length ? Math.round(total/data.length) : 0;
+  const maxBkg    = data.reduce((m,b)=>Math.max(m,b.amount||0),0);
+
+  setEl('revTotal', '₹'+total.toLocaleString());
+  setEl('revCount', data.length+' bookings');
+  setEl('revAvg',   '₹'+avgPerBkg.toLocaleString());
+  setEl('revMax',   '₹'+maxBkg.toLocaleString());
+
+  const tbody = document.getElementById('revenueTableBody');
+  if (tbody) tbody.innerHTML = data.length ? data.map(b=>`
+    <tr>
+      <td><span class="booking-id">${b.id}</span></td>
+      <td>${b.visitorName}</td>
+      <td>${b.zoneName}</td>
+      <td>${b.date}</td>
+      <td>${b.vehicle}</td>
+      <td class="amount">₹${(b.amount||0).toLocaleString()}</td>
+      <td><span style="font-size:0.78rem;color:var(--ivory-dim)">${b.paymentId||'—'}</span></td>
+    </tr>
+  `).join('') : '<tr><td colspan="7" class="empty">No revenue data for this period</td></tr>';
+
+  renderDailyRevenueChart(data);
+}
+
+function renderDailyRevenueChart(data) {
+  destroyChart('dailyRevenueChart');
+  const ctx = document.getElementById('dailyRevenueChart');
+  if (!ctx) return;
+  const dateMap = {};
+  data.forEach(b => { const d=b.bookingDate||b.date; if(d) dateMap[d]=(dateMap[d]||0)+(b.amount||0); });
+  const sorted = Object.entries(dateMap).sort((a,b)=>a[0].localeCompare(b[0])).slice(-30);
+  window._charts['dailyRevenueChart'] = new Chart(ctx, {
+    type:'line',
+    data:{ labels:sorted.map(([d])=>d.slice(5)), datasets:[{ label:'Daily Revenue (₹)',
+      data:sorted.map(([,v])=>v), borderColor:'#e5a81a', backgroundColor:'rgba(229,168,26,0.12)',
+      tension:0.4, fill:true, pointRadius:3, pointBackgroundColor:'#e5a81a'
+    }]},
+    options:{ responsive:true, plugins:{legend:{display:false}},
+      scales:{ y:{beginAtZero:true,ticks:{color:'#8a9e88',callback:v=>'₹'+v.toLocaleString()},grid:{color:'rgba(255,255,255,0.04)'}}, x:{ticks:{color:'#8a9e88'}} }
+    }
+  });
+}
+
+// ── REPORTS ────────────────────────────────────────────────────
+function renderReports() {} // Cards are static in HTML
+
+function exportPDF(type) {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'landscape' });
+    doc.setFillColor(8,15,9); doc.rect(0,0,300,200,'F');
+    doc.setTextColor(229,168,26); doc.setFontSize(20);
+    doc.text('🐾 TadobaRoar', 14, 18);
+    doc.setTextColor(242,234,216); doc.setFontSize(13);
+    doc.text('Report: ' + type, 14, 28);
+    doc.setFontSize(9); doc.setTextColor(138,158,136);
+    doc.text('Generated: ' + new Date().toLocaleString('en-IN') + '   |   ZIBACAR, SPPU Pune', 14, 36);
+
+    let data = bookingsData;
+    if (type==='confirmed')    data = bookingsData.filter(b=>b.status==='confirmed');
+    if (type==='cancelled')    data = bookingsData.filter(b=>b.status==='cancelled');
+    if (type==='today')        data = bookingsData.filter(b=>b.date===new Date().toISOString().slice(0,10));
+    if (type==='users')        { exportUsersPDF(doc); return; }
+
+    const revenue = data.filter(b=>b.status==='confirmed').reduce((s,b)=>s+(b.amount||0),0);
+    doc.setTextColor(126,198,127); doc.setFontSize(10);
+    doc.text('Total Records: ' + data.length + '   |   Revenue: ₹' + revenue.toLocaleString(), 14, 44);
+
+    doc.autoTable({
+      startY:50,
+      head:[['Booking ID','Visitor','Zone','Date','Slot','Visitors','Vehicle','Amount','Status']],
+      body: data.map(b=>[b.id, b.visitorName, b.zoneName, b.date, b.slot, b.visitors, b.vehicle, '₹'+(b.amount||0).toLocaleString(), b.status]),
+      styles:{ fontSize:8, textColor:[242,234,216], fillColor:[13,26,14] },
+      headStyles:{ fillColor:[31,74,34], textColor:[242,234,216], fontStyle:'bold' },
+      alternateRowStyles:{ fillColor:[17,31,18] },
+      theme:'grid',
+    });
+    doc.save('TadobaRoar-' + type + '-' + new Date().toISOString().slice(0,10) + '.pdf');
+    showToast('PDF downloaded ✅', 'gold');
+  } catch(e) { showToast('PDF error: '+e.message, 'error'); }
+}
+
+function exportUsersPDF(doc) {
+  doc.autoTable({
+    startY:50,
+    head:[['ID','Name','Email','Mobile','Role','Bookings','Joined']],
+    body: usersData.map(u=>[u.id, u.name, u.email, u.mobile||'—', u.role,
+      bookingsData.filter(b=>b.email===u.email).length, u.createdAt]),
+    styles:{fontSize:8,textColor:[242,234,216],fillColor:[13,26,14]},
+    headStyles:{fillColor:[31,74,34],textColor:[242,234,216],fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[17,31,18]}, theme:'grid'
+  });
+  doc.save('TadobaRoar-users-' + new Date().toISOString().slice(0,10) + '.pdf');
+  showToast('Users PDF downloaded ✅', 'gold');
+}
+
+function exportExcel(type) {
+  try {
+    let data = bookingsData;
+    if (type==='confirmed') data = bookingsData.filter(b=>b.status==='confirmed');
+    if (type==='cancelled') data = bookingsData.filter(b=>b.status==='cancelled');
+    if (type==='today')     data = bookingsData.filter(b=>b.date===new Date().toISOString().slice(0,10));
+
+    const wb = XLSX.utils.book_new();
+
+    if (type==='workbook') {
+      const wsBook = XLSX.utils.json_to_sheet(bookingsData.map(mapBooking));
+      const wsConf = XLSX.utils.json_to_sheet(bookingsData.filter(b=>b.status==='confirmed').map(mapBooking));
+      const wsRev  = XLSX.utils.json_to_sheet(bookingsData.filter(b=>b.status==='confirmed').map(b=>({ 'Booking ID':b.id,'Visitor':b.visitorName,'Zone':b.zoneName,'Date':b.date,'Amount':b.amount,'Payment ID':b.paymentId })));
+      const wsUser = XLSX.utils.json_to_sheet(usersData.map(u=>({ID:u.id,Name:u.name,Email:u.email,Mobile:u.mobile,Role:u.role,Joined:u.createdAt,Bookings:bookingsData.filter(b=>b.email===u.email).length})));
+      const wsZone = XLSX.utils.json_to_sheet(Object.entries(ZONES_META).map(([id,name])=>({Zone:name,Bookings:bookingsData.filter(b=>b.zone===id).length,Revenue:bookingsData.filter(b=>b.zone===id&&b.status==='confirmed').reduce((s,b)=>s+(b.amount||0),0)})));
+      XLSX.utils.book_append_sheet(wb, wsBook, 'All Bookings');
+      XLSX.utils.book_append_sheet(wb, wsConf, 'Confirmed');
+      XLSX.utils.book_append_sheet(wb, wsRev,  'Revenue');
+      XLSX.utils.book_append_sheet(wb, wsUser, 'Users');
+      XLSX.utils.book_append_sheet(wb, wsZone, 'Zone Stats');
+    } else if (type==='users') {
+      const ws = XLSX.utils.json_to_sheet(usersData.map(u=>({ID:u.id,Name:u.name,Email:u.email,Mobile:u.mobile,Role:u.role,Joined:u.createdAt,Bookings:bookingsData.filter(b=>b.email===u.email).length})));
+      XLSX.utils.book_append_sheet(wb, ws, 'Users');
+    } else if (type==='zones') {
+      const ws = XLSX.utils.json_to_sheet(Object.entries(ZONES_META).map(([id,name])=>({Zone:name,Total:bookingsData.filter(b=>b.zone===id).length,Confirmed:bookingsData.filter(b=>b.zone===id&&b.status==='confirmed').length,Revenue:bookingsData.filter(b=>b.zone===id&&b.status==='confirmed').reduce((s,b)=>s+(b.amount||0),0)})));
+      XLSX.utils.book_append_sheet(wb, ws, 'Zone Performance');
+    } else {
+      const ws = XLSX.utils.json_to_sheet(data.map(mapBooking));
+      XLSX.utils.book_append_sheet(wb, ws, type.charAt(0).toUpperCase()+type.slice(1));
+    }
+    XLSX.writeFile(wb, 'TadobaRoar-'+type+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    showToast('Excel downloaded ✅', 'gold');
+  } catch(e) { showToast('Excel error: '+e.message,'error'); }
+}
+
+function mapBooking(b) {
+  return { 'Booking ID':b.id, 'Visitor Name':b.visitorName, 'Email':b.email, 'Mobile':b.mobile,
+    'Zone':b.zoneName, 'Date':b.date, 'Slot':b.slotTime||b.slot, 'Visitors':b.visitors,
+    'Vehicle':b.vehicle, 'Visitor Type':b.visitorType, 'Amount':b.amount,
+    'Status':b.status, 'Booking Date':b.bookingDate, 'Payment ID':b.paymentId };
+}
+
+function exportSinglePDF() {
+  if (!selectedId) return;
+  exportPDF('confirmed'); // simplified; reuse general with single booking
+}
+
+// ── CHART UTILS ────────────────────────────────────────────────
+function destroyChart(id) {
+  if (window._charts[id]) { window._charts[id].destroy(); delete window._charts[id]; }
+}
+
+// ── MODAL ──────────────────────────────────────────────────────
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) closeModal();
+});
+
+// ── TOAST ──────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'toast show' + (type?' '+type:'');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove('show'), 3800);
+}
+
+// ── UTIL ───────────────────────────────────────────────────────
+function setEl(id, val) { const el=document.getElementById(id); if(el) el.textContent=val; }
+
+</script>
+</body>
+</html>
